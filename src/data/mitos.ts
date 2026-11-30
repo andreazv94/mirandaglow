@@ -3,6 +3,7 @@ export type Mito = { id: string; mito: string; v: 'falso' | 'depende' | 'cierto'
 const AAD: [string, string] = ['Academia Americana de Dermatología', 'https://www.aad.org/public'];
 const AEDV: [string, string] = ['Academia Española de Dermatología (Fundación Piel Sana)', 'https://fundacionpielsana.es'];
 const UE: [string, string] = ['Reglamento europeo de cosméticos (CE 1223/2009)', 'https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32009R1223'];
+const REV: [string, string] = ['Revisión en Dermatology (Karger, 2024): Demodex y rosácea', 'https://karger.com/drm/article/240/1/95/866652'];
 const OMS: [string, string] = ['Organización Mundial de la Salud: radiación UV', 'https://www.who.int/es/news-room/fact-sheets/detail/ultraviolet-radiation'];
 
 export const mitos: Mito[] = [
@@ -21,6 +22,9 @@ export const mitos: Mito[] = [
   { id: 'reventar', tema: 'Granitos', v: 'falso', mito: 'Reventar un granito hace que se cure antes.', resp: 'Empuja la infección hacia dentro y aumenta la probabilidad de mancha o cicatriz. Mejor un parche de hidrocoloide.', fuente: AAD, lee: 'marcas-cicatrices-acne' },
   { id: 'sol-acne', tema: 'Granitos', v: 'falso', mito: 'El sol seca los granitos.', resp: 'Al principio puede parecerlo, pero engrosa la piel, tapa más los poros y deja manchas en las marcas. Muchos brotes empeoran al acabar el verano.', fuente: AEDV, lee: 'rutina-piel-acne' },
   { id: 'pasta-dientes', tema: 'Granitos', v: 'falso', mito: 'La pasta de dientes en un granito lo seca.', resp: 'Irrita y puede quemar la piel. Un parche o una gota de peróxido de benzoilo funciona mejor.', fuente: AAD },
+  { id: 'demodex-higiene', tema: 'Granitos', v: 'falso', mito: 'Tener ácaros Demodex en la cara es por falta de higiene.', resp: 'Casi todos los adultos los tenemos, aunque nos lavemos bien. El problema es solo cuando se multiplican demasiado, y eso depende de la piel, no de la limpieza.', fuente: REV, lee: 'demodex' },
+  { id: 'demodex-crema', tema: 'Granitos', v: 'falso', mito: 'Una crema cosmética puede eliminar el Demodex.', resp: 'Si hay demasiados ácaros, hace falta un tratamiento médico con receta, como la ivermectina en crema. Lo cosmético solo ayuda a cuidar la piel mientras tanto.', fuente: REV, lee: 'demodex' },
+  { id: 'demodex-rosacea', tema: 'Granitos', v: 'depende', mito: 'La rosácea la causan los ácaros.', resp: 'Las personas con rosácea suelen tener muchos más ácaros, y tratarlos ayuda. Pero todavía no se sabe si son la causa o una consecuencia.', fuente: REV, lee: 'demodex' },
   { id: 'natural-mejor', tema: 'Ingredientes', v: 'falso', mito: 'Natural siempre es mejor y más suave.', resp: 'Muchos aceites esenciales y extractos son de lo que más alergias da. Que algo sea natural no dice nada de si es suave o eficaz.', fuente: AEDV, lee: 'serums-naturales' },
   { id: 'parabenos', tema: 'Ingredientes', v: 'falso', mito: 'Los parabenos son peligrosos y hay que evitarlos.', resp: 'Los que se permiten en la UE están evaluados y en dosis seguras. Son de los conservantes que menos alergias dan.', fuente: UE, lee: 'como-leer-etiqueta-cosmetica' },
   { id: 'quimicos', tema: 'Ingredientes', v: 'falso', mito: '"Sin químicos" es más sano.', resp: 'Todo es química, también el agua. "Sin químicos" no significa nada y suele ser solo publicidad.', fuente: UE },
