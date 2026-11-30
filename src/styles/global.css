@@ -17,8 +17,10 @@
   --salvia:#2F6B57;
   --ambar:#9A5F17;
 
-  --serif:'Newsreader Variable',Georgia,serif;
-  --sans:'Hanken Grotesk Variable',system-ui,sans-serif;
+  /* Títulos: Wix Madefor Display (cálida y clara). Texto: Wix Madefor Text. El logo conserva su serifa. */
+  --serif:'Wix Madefor Display Variable',system-ui,sans-serif;
+  --sans:'Wix Madefor Text Variable',system-ui,sans-serif;
+  --logo:'Newsreader Variable',Georgia,serif;
   --radius:2px;
 
   /* Alias de versiones anteriores */
@@ -26,17 +28,18 @@
   --acento:var(--teal); --accent:var(--teal); --accent-deep:var(--teal);
   --acento-tint:var(--mist); --lila:var(--teal); --lila-tint:var(--mist);
   --sage:var(--aqua); --cream:var(--white);
-  --font-ui:var(--sans); --font-read:var(--serif);
+  --font-ui:var(--sans); --font-read:var(--sans);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:var(--sans);background:var(--pearl);color:var(--ink);line-height:1.6;font-size:16.5px;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
-h1,h2,h3,.display{font-family:var(--serif);font-weight:300;line-height:1.04;letter-spacing:-.015em;font-variation-settings:"opsz" 72}
-h1{font-size:clamp(2.8rem,6.4vw,5.6rem)}
-h2{font-size:clamp(2rem,4vw,3.4rem)}
-h3{font-size:1.45rem;font-weight:400;line-height:1.2;font-variation-settings:"opsz" 24}
+h1,h2,h3,.display{font-family:var(--serif);font-weight:650;line-height:1.12;letter-spacing:-.022em}
+h1{font-size:clamp(2.3rem,5vw,4.3rem)}
+h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3.2vw,2.6rem)}
+h3{font-size:1.3rem;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 a{color:var(--teal)}
 :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .small{font-size:.86rem;color:var(--ink-soft)}
@@ -47,7 +50,7 @@ a{color:var(--teal)}
 .topbar.over{position:fixed;inset:0 0 auto 0;background:transparent;border-color:rgba(34,54,58,.08);backdrop-filter:none;-webkit-backdrop-filter:none}
 .topbar.over.scrolled{background:rgba(244,248,249,.88);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-color:var(--line)}
 .topbar nav{display:flex;align-items:center;justify-content:space-between;height:76px}
-.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.6rem;font-weight:400;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-variation-settings:"opsz" 36}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--logo);font-size:1.6rem;font-weight:400;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-variation-settings:"opsz" 36}
 .navlinks{display:flex;gap:34px;align-items:center;font-size:.92rem}
 .navlinks a{color:var(--ink);text-decoration:none;opacity:.8}
 .navlinks a:hover{opacity:1}
