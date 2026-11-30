@@ -8,4 +8,7 @@ export default defineConfig({
   // Es importante para que el sitemap y las URLs canónicas (SEO) sean correctas.
   site: 'https://mirandaglow.com',
   integrations: [react(), mdx()],
+  // Una sola URL por página, sin barra final (/ingredientes/retinol). Cloudflare redirige /retinol/ → /retinol
+  build: { format: 'file' },
+  trailingSlash: 'ignore',
 });
