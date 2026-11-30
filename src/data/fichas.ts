@@ -21,6 +21,8 @@ export type Ficha = {
   mito?: { dicen: string; realidad: string };
   productos?: string[];
   relacionados?: string[];
+  /** Preguntas extra que la gente busca en Google: [pregunta, respuesta] */
+  preguntas?: [string, string][];
   /** Si está de moda: por qué se habla de él ahora */
   moda?: string;
 };
@@ -42,6 +44,10 @@ export const fichas: Ficha[] = [
     combinaBien: ['Ácido hialurónico', 'Retinol', 'Ácido salicílico', 'Protector solar'],
     mito: { dicen: 'No se puede mezclar con vitamina C.', realidad: 'Es una idea antigua basada en estudios con condiciones que no se dan en cosmética. Puedes usarlas juntas; si te pica, sepáralas mañana y noche.' },
     productos: ['niacin'],
+    preguntas: [
+      ['¿Cuáles son los beneficios de la niacinamida?', 'Regula la grasa, hace que los poros se vean más pequeños, calma rojeces, ayuda con las marcas de granitos y refuerza la barrera de la piel. Es de los activos más suaves y que mejor combinan.'],
+      ['¿Niacinamida al 10 % o al 5 %?', 'Con un 2–5 % ya se ven resultados y se tolera mejor. El 10 % no siempre funciona más y a algunas personas les da rojez.'],
+    ],
     relacionados: ['acido-salicilico', 'acido-azelaico', 'acido-hialuronico'],
   },
   {
@@ -78,6 +84,10 @@ export const fichas: Ficha[] = [
     combinaBien: ['Todo: niacinamida, retinol, vitamina C, ácidos.'],
     mito: { dicen: 'El hialurónico de las cremas rellena las arrugas.', realidad: 'Hidrata la superficie y las líneas de sequedad se ven menos, pero no rellena como las inyecciones.' },
     productos: ['hialu'],
+    preguntas: [
+      ['¿Qué es el ácido hialurónico?', 'Una molécula que tu piel ya fabrica y que retiene mucha agua. En cremas y sérums atrae agua hacia la superficie de la piel y la deja más jugosa y lisa.'],
+      ['¿El ácido hialurónico de las cremas es el mismo que el de las inyecciones?', 'Es la misma molécula, pero no hace lo mismo. Inyectado rellena; en crema se queda en la superficie e hidrata, pero no rellena arrugas.'],
+    ],
     relacionados: ['glicerina', 'ceramidas', 'pantenol'],
   },
   {
@@ -118,6 +128,10 @@ export const fichas: Ficha[] = [
     concentracion: 'En casa, entre el 5 % y el 10 %. Los peelings más fuertes, mejor en consulta.',
     conCuidado: ['Retinol y otros ácidos: no la misma noche.', 'Piel sensible o con rosácea: mejor ácido láctico o mandélico.'],
     precauciones: ['Pica un poco al aplicarlo; si arde o enrojece mucho, retíralo.', 'Aumenta la sensibilidad al sol.'],
+    preguntas: [
+      ['¿Se puede usar el ácido glicólico todos los días?', 'Mejor no al principio. Empieza 1 o 2 noches por semana y sube poco a poco si tu piel lo tolera. Siempre con protector solar por la mañana.'],
+      ['¿Ácido glicólico o ácido láctico?', 'El glicólico es más potente y penetra más. El láctico es más suave e hidrata: mejor si tienes la piel seca o sensible, o si es tu primer ácido.'],
+    ],
     relacionados: ['acido-lactico', 'acido-salicilico', 'retinol'],
   },
   {
@@ -199,6 +213,10 @@ export const fichas: Ficha[] = [
     paraQue: ['Calma el escozor y las rojeces.', 'Hidrata.', 'Ayuda a recuperar la piel tras el afeitado, el sol o los activos.'],
     comoUsar: ['Mañana y noche, sin límites.'],
     concentracion: 'Entre el 1 % y el 5 %.',
+    preguntas: [
+      ['¿El pantenol sirve para las quemaduras?', 'Para quemaduras leves, como una quemadura del sol o un pequeño roce con la plancha, sí ayuda: calma, hidrata y favorece que la piel se repare. Primero enfría la zona con agua templada-fría unos minutos. Si sale ampolla grande, la quemadura es extensa, en la cara o en un bebé, ve al médico.'],
+      ['¿Qué es el pantenol como principio activo?', 'Es la provitamina B5. Al entrar en la piel se transforma en ácido pantoténico (vitamina B5), que participa en la reparación de la barrera. En la etiqueta aparece como Panthenol o D-Panthenol.'],
+    ],
     relacionados: ['centella-asiatica', 'ceramidas', 'glicerina'],
   },
   {
@@ -229,6 +247,10 @@ export const fichas: Ficha[] = [
     resumen: 'Aceite ligero muy parecido al que produce la propia piel. Suaviza sin dejar sensación grasa.',
     paraQue: ['Nutre y suaviza.', 'Evita que la piel pierda agua.'],
     comoUsar: ['Unas gotas al final de la rutina, o en cremas que lo lleven.'],
+    preguntas: [
+      ['¿Escualeno y escualano son lo mismo?', 'Casi. El escualeno es el aceite que produce tu propia piel (y que también se saca de la aceituna o, antes, del tiburón), pero se estropea con el aire. El escualano es la versión estabilizada: no se oxida, dura más y es el que llevan las cremas. Para la piel, hacen lo mismo.'],
+      ['¿El escualano obstruye los poros?', 'Muy poco: es de los aceites menos comedogénicos. Aun así, si tienes mucho acné, úsalo en poca cantidad y observa cómo responde tu piel.'],
+    ],
     relacionados: ['ceramidas', 'siliconas', 'glicerina'],
   },
   {
