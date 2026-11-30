@@ -8,8 +8,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // solo /api pasa por el Worker; el resto se sirve directamente
-    "run_worker_first": ["/api/*"],
+    // todo pasa por el Worker (redirige www → sin www); /api lo gestiona él y el resto son archivos
+    "run_worker_first": true,
+    // /pagina/ → /pagina (una sola URL por página)
+    "html_handling": "drop-trailing-slash",
     // páginas que no existen: nuestra página 404
     "not_found_handling": "404-page"
   },

@@ -387,6 +387,11 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    // Una sola versión de la web para Google: www → sin www
+    if (url.hostname === 'www.mirandaglow.com') {
+      url.hostname = 'mirandaglow.com';
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.pathname.startsWith('/api/')) {
       try {
         return await api(req, env, url);
