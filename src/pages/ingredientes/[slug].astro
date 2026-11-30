@@ -59,6 +59,7 @@ const faq = {
     { '@type': 'Question', name: `¿Cómo se usa${art.endsWith('s') ? 'n' : ''} ${minus}?`, acceptedAnswer: { '@type': 'Answer', text: f.comoUsar.join(' ') } },
     ...(f.combinaBien ? [{ '@type': 'Question', name: `¿Con qué se puede${art.endsWith('s') ? 'n' : ''} combinar ${minus}?`, acceptedAnswer: { '@type': 'Answer', text: `Combina bien con ${f.combinaBien.join(', ')}.${f.conCuidado ? ' Con cuidado: ' + f.conCuidado.join('; ') + '.' : ''}` } }] : []),
     { '@type': 'Question', name: `¿Se puede${art.endsWith('s') ? 'n' : ''} usar ${minus} en el embarazo?`, acceptedAnswer: { '@type': 'Answer', text: embTxt } },
+    ...(f.preguntas || []).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   ],
 };
 ---
