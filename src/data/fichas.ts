@@ -460,6 +460,18 @@ export const fichas: Ficha[] = [
     precauciones: ['Puede dar rojez, picor o alergia. Haz una prueba en una zona pequeña.', 'Los jabones «aclarantes» de internet sin marca ni lista de ingredientes, mejor no.'],
     relacionados: ['acido-tranexamico', 'alfa-arbutina', 'vitamina-c'],
   },
+  {
+    slug: 'heartleaf',
+    nombre: 'Heartleaf',
+    moda: 'El calmante coreano de moda para piel grasa y con granitos.',
+    inci: ['Houttuynia Cordata Extract', 'Houttuynia Cordata Water'],
+    resumen: 'Extracto de una planta asiática de hojas en forma de corazón. Calma, es antioxidante y en el laboratorio frena las bacterias del acné. En personas hay pocos estudios.',
+    paraQue: ['Calma la piel grasa o con granitos.', 'Ayuda a tolerar mejor los tratamientos de acné.', 'Baja rojeces leves después de un brote.'],
+    comoUsar: ['Como tónico o sérum, mañana y noche, después de limpiar.', 'Mira que esté entre los primeros ingredientes de la lista.'],
+    combinaBien: ['Niacinamida', 'Ácido salicílico', 'Centella asiática'],
+    precauciones: ['No sustituye a un tratamiento de acné moderado o fuerte.', 'Algunos productos llevan aceites esenciales: prueba antes en una zona pequeña.'],
+    relacionados: ['centella-asiatica', 'acido-salicilico', 'niacinamida'],
+  },
 ];
 
 export const fichaPorSlug = (s: string) => fichas.find((f) => f.slug === s);
