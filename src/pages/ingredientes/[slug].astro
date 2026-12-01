@@ -15,13 +15,13 @@ const f = fichaPorSlug(Astro.params.slug!)!;
 // Cabecera visual por familia de ingrediente
 const FAMILIAS = [
   { re: /^(acido-(salicilico|glicolico|lactico|azelaico)|espiculas)$/, nombre: 'Exfoliante', tono: '#F3E6EA', video: 'mascarilla' },
-  { re: /^(ceramidas|centella-asiatica|pantenol|glicerina|urea|escualano|ectoina|betaglucano)$/, nombre: 'Hidrata y repara', tono: '#E5EFEC', img: 'crema' },
+  { re: /^(ceramidas|centella-asiatica|pantenol|glicerina|urea|escualano|ectoina|betaglucano|heartleaf)$/, nombre: 'Hidrata y repara', tono: '#E5EFEC', img: 'crema' },
   { re: /^oxido-de-zinc$/, nombre: 'Protección solar', tono: '#F6EDDC', video: 'protector-dos-dedos' },
   { re: /^(siliconas|perfume|alcohol-denat|parabenos)$/, nombre: 'Lo que pone la etiqueta', tono: '#ECEAF3', video: 'leer-etiqueta' },
   { re: /^(vitamina-c|acido-tranexamico|alfa-arbutina|acido-kojico)$/, nombre: 'Luminosidad y manchas', tono: '#F6EDDC', img: 'frasco' },
   { re: /./, nombre: 'Activo', tono: '#E8EEF2', img: 'textura' },
 ];
-const LEER: Record<string, [string, string]> = { pdrn: ['/blog/pdrn-vs-retinol', 'PDRN o retinol: cuál elegir'], retinol: ['/blog/pdrn-vs-retinol', 'PDRN o retinol: cuál elegir'], espiculas: ['/blog/espiculas-son-seguras', '¿Son seguras las espículas?'], exosomas: ['/blog/exosomas-que-son', 'Exosomas: si merecen la pena'] };
+const LEER: Record<string, [string, string]> = { pdrn: ['/blog/pdrn-vs-retinol', 'PDRN o retinol: cuál elegir'], retinol: ['/blog/pdrn-vs-retinol', 'PDRN o retinol: cuál elegir'], espiculas: ['/blog/espiculas-son-seguras', '¿Son seguras las espículas?'], exosomas: ['/blog/exosomas-que-son', 'Exosomas: si merecen la pena'], heartleaf: ['/blog/heartleaf-houttuynia', 'Heartleaf: ¿funciona para los granitos?'] };
 const leer = LEER[f.slug] ?? (f.moda ? ['/blog/ingredientes-de-moda', 'Ingredientes de moda: cuáles funcionan'] : null);
 const fam = FAMILIAS.find((x) => x.re.test(f.slug))!;
 const ings = f.inci.map((n) => buscar(n)).filter(Boolean);
@@ -33,7 +33,7 @@ const EN: Record<string, string> = {
   'acido-glicolico': 'glycolic acid', 'acido-lactico': 'lactic acid', 'acido-azelaico': 'azelaic acid', ceramidas: 'ceramides',
   peptidos: 'peptides', 'centella-asiatica': 'centella asiatica, cica', pantenol: 'panthenol, vitamina B5', glicerina: 'glycerin',
   escualano: 'squalane', 'oxido-de-zinc': 'zinc oxide', 'acido-tranexamico': 'tranexamic acid', 'alfa-arbutina': 'alpha arbutin',
-  cafeina: 'caffeine', ectoina: 'ectoin', betaglucano: 'beta-glucan', 'peptidos-de-cobre': 'GHK-Cu, copper peptides', 'acido-kojico': 'kojic acid',
+  cafeina: 'caffeine', ectoina: 'ectoin', heartleaf: 'houttuynia, dokdami', betaglucano: 'beta-glucan', 'peptidos-de-cobre': 'GHK-Cu, copper peptides', 'acido-kojico': 'kojic acid',
 };
 const en = EN[f.slug];
 const corto = en ? `${f.nombre} (${en.split(',')[0]})` : f.nombre;
