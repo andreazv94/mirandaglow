@@ -1,0 +1,141 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Panel de visitas — Miranda Glow" description="Panel privado." noindex>
+  <section class="panel wrap">
+    <h1>Visitas</h1>
+    <div class="barra">
+      <div class="rango" role="group" aria-label="Periodo">
+        <button data-d="1">Hoy</button>
+        <button data-d="7">7 días</button>
+        <button data-d="30" class="on">30 días</button>
+        <button data-d="90">90 días</button>
+      </div>
+      <label class="nc"><input type="checkbox" id="nc" /> No contar mis visitas en este navegador</label>
+    </div>
+
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div id="datos" hidden>
+      <div class="tot">
+        <div><b id="t-personas">0</b><span>personas</span></div>
+        <div><b id="t-vistas">0</b><span>páginas vistas</span></div>
+        <div><b id="t-google">0</b><span>desde Google</span></div>
+        <div><b id="t-movil">0 %</b><span>desde el móvil</span></div>
+      </div>
+
+      <h2>Cada día</h2>
+      <div id="grafica" class="grafica" aria-label="Personas por día"></div>
+
+      <div class="cols">
+        <div><h2>Páginas más vistas</h2><table id="rutas"></table></div>
+        <div>
+          <h2>De dónde llegan</h2><table id="origenes"></table>
+          <h2>Países</h2><table id="paises"></table>
+        </div>
+      </div>
+      <p class="nota">«Personas» cuenta a cada visitante una vez al día, sin cookies: si alguien vuelve otro día, cuenta otra vez. No se guardan IPs. Los robots y buscadores no cuentan.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .panel{padding-top:48px;padding-bottom:96px;max-width:1000px}
+  .barra{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:18px 0 28px}
+  .rango{display:flex;gap:6px;flex-wrap:wrap}
+  .rango button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--white);cursor:pointer;color:var(--ink)}
+  .rango button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .nc{font-size:.88rem;color:var(--ink-soft);display:flex;gap:8px;align-items:center}
+  .aviso{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:34px}
+  .tot div{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .tot b{display:block;font-family:var(--serif);font-size:2rem;font-weight:650}
+  .tot span{font-size:.88rem;color:var(--ink-soft)}
+  .panel h2{font-size:1.2rem;margin:0 0 12px}
+  .grafica{display:flex;align-items:flex-end;gap:3px;height:180px;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:34px}
+  .grafica :global(i){flex:1;min-width:2px;background:var(--teal);border-radius:4px 4px 0 0;position:relative}
+  .grafica :global(i:hover){background:var(--ink)}
+  .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+  table{width:100%;border-collapse:collapse;margin-bottom:28px;font-size:.92rem}
+  table :global(td){padding:8px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  table :global(td:last-child){text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .nota{font-size:.85rem;color:var(--ink-soft)}
+  @media(max-width:720px){.tot{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const PAISES: Record<string, string> = { ES: 'España', MX: 'México', CO: 'Colombia', AR: 'Argentina', CL: 'Chile', PE: 'Perú', US: 'Estados Unidos', VE: 'Venezuela', EC: 'Ecuador', '??': 'Desconocido' };
+  const fmt = (n: number) => n.toLocaleString('es-ES');
+  type Fila = Record<string, string | number>;
+
+  function tabla(id: string, filas: Fila[], k: string, nombre = (v: string) => v) {
+    const t = $(id);
+    t.innerHTML = '';
+    if (!filas.length) { t.innerHTML = '<tr><td>Todavía nada</td><td></td></tr>'; return; }
+    for (const f of filas) {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.textContent = nombre(String(f[k]));
+      const b = document.createElement('td'); b.textContent = fmt(Number(f.vistas));
+      tr.append(a, b); t.append(tr);
+    }
+  }
+
+  async function cargar(dias: number) {
+    const r = await fetch(`/api/estadisticas?dias=${dias}`, { credentials: 'same-origin' });
+    const aviso = $('aviso');
+    if (r.status === 401) { aviso.innerHTML = 'Para ver las visitas, <a href="/cuenta">entra con tu cuenta</a>.'; aviso.hidden = false; return; }
+    if (r.status === 403) { aviso.textContent = 'Esta cuenta no tiene acceso al panel.'; aviso.hidden = false; return; }
+    if (!r.ok) { aviso.textContent = 'No se han podido cargar los datos. Prueba en un rato.'; aviso.hidden = false; return; }
+    aviso.hidden = true;
+    const d = await r.json();
+    $('datos').hidden = false;
+
+    const personas = (d.unicos as Fila[]).reduce((s, f) => s + Number(f.personas), 0);
+    const vistas = (d.porDia as Fila[]).reduce((s, f) => s + Number(f.vistas), 0);
+    const google = Number((d.origenes as Fila[]).find((f) => f.origen === 'Google')?.vistas || 0);
+    const movil = Number((d.disps as Fila[]).find((f) => f.disp === 'móvil')?.vistas || 0);
+    $('t-personas').textContent = fmt(personas);
+    $('t-vistas').textContent = fmt(vistas);
+    $('t-google').textContent = fmt(google);
+    $('t-movil').textContent = vistas ? `${Math.round((movil / vistas) * 100)} %` : '0 %';
+
+    // gráfica: personas por día, con los días vacíos a 0
+    const mapa = new Map((d.unicos as Fila[]).map((f) => [String(f.dia), Number(f.personas)]));
+    const g = $('grafica'); g.innerHTML = '';
+    const dd = Math.max(1, d.dias);
+    const lista: [string, number][] = [];
+    for (let i = dd - 1; i >= 0; i--) {
+      const dia = new Date(Date.now() - i * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      lista.push([dia, mapa.get(dia) || 0]);
+    }
+    const max = Math.max(1, ...lista.map(([, n]) => n));
+    for (const [dia, n] of lista) {
+      const i = document.createElement('i');
+      i.style.height = `${Math.max(2, (n / max) * 100)}%`;
+      i.title = `${dia.split('-').reverse().join('/')}: ${n} ${n === 1 ? 'persona' : 'personas'}`;
+      g.append(i);
+    }
+
+    tabla('rutas', d.rutas, 'ruta', (v) => (v === '/' ? 'Portada' : v));
+    tabla('origenes', d.origenes, 'origen', (v) => (v === 'directo' ? 'Directo o apps (WhatsApp, etc.)' : v));
+    tabla('paises', d.paises, 'pais', (v) => PAISES[v] || v);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.rango button').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.rango button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      cargar(Number(b.dataset.d));
+    }),
+  );
+
+  const nc = $('nc') as HTMLInputElement;
+  nc.checked = /(?:^|;\s*)mg_nc=1/.test(document.cookie) || localStorage.getItem('mg_nc') === '1';
+  nc.addEventListener('change', async () => {
+    await fetch(`/api/no-contar?si=${nc.checked ? 1 : 0}`, { method: 'POST' });
+    try { localStorage.setItem('mg_nc', nc.checked ? '1' : '0'); } catch {}
+  });
+
+  cargar(30);
+</script>

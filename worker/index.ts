@@ -1,9 +1,10 @@
 // ============================================================
 //  Miranda Glow · servidor de cuentas
 // ============================================================
-//  La web sigue siendo estática (carpeta dist). Este Worker solo
-//  atiende /api/*: entrar (Google o enlace por email), guardar los
-//  datos de la persona, descargarlos y borrar la cuenta.
+//  La web sigue siendo estática (carpeta dist). Este Worker atiende
+//  /api/*: entrar (Google o enlace por email), guardar los datos de
+//  la persona, descargarlos y borrar la cuenta. También cuenta las
+//  visitas (sin cookies de seguimiento) para el /panel.
 //
 //  Datos en D1 (base de datos de Cloudflare). Nunca guardamos
 //  tokens en claro: solo su huella SHA-256.
@@ -22,6 +23,8 @@ export interface Env {
   DEV_ENLACE?: string;
   /** Solo en local: productos de prueba por código (JSON) */
   DEV_CODIGOS?: string;
+  /** Emails que pueden ver el panel de visitas, separados por comas (se pone en el panel de Cloudflare) */
+  PANEL_EMAILS?: string;
 }
 
 // Lo que se puede guardar en la cuenta (las mismas claves que usan la web y la app)
@@ -74,6 +77,11 @@ async function tablas(db: D1Database) {
     db.prepare(`CREATE INDEX IF NOT EXISTS enlaces_email ON enlaces (email, creado)`),
     db.prepare(`DROP TABLE IF EXISTS codigos`),
     db.prepare(`CREATE TABLE IF NOT EXISTS codigos2 (ean TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)`),
+    // Contador de visitas propio: sin cookies de seguimiento y sin guardar IPs (solo una huella que cambia cada día)
+    db.prepare(`CREATE TABLE IF NOT EXISTS visitas (
+      dia TEXT NOT NULL, ruta TEXT NOT NULL, origen TEXT NOT NULL, pais TEXT NOT NULL, disp TEXT NOT NULL,
+      n INTEGER NOT NULL, PRIMARY KEY (dia, ruta, origen, pais, disp))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS visitantes (dia TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY (dia, h))`),
   ]);
   tablasListas = true;
 }
@@ -199,6 +207,81 @@ async function buscarCodigo(env: Env, ean: string): Promise<Response> {
   return json(p);
 }
 
+// ---------- contador de visitas ----------
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|monitor|uptime|curl|wget|python|go-http|axios|node-fetch|java\/|httpclient|semrush|ahrefs|bytespider|gptbot|claude|perplexity/i;
+const diaMadrid = (t = Date.now()) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+
+function origenDe(req: Request, url: URL): string {
+  const utm = url.searchParams.get('utm_source');
+  if (utm) return utm.toLowerCase().slice(0, 40);
+  const ref = req.headers.get('referer');
+  if (!ref) return 'directo';
+  let h = '';
+  try { h = new URL(ref).hostname.replace(/^www\./, ''); } catch { return 'directo'; }
+  if (h === url.hostname || h === 'mirandaglow.com') return 'interno';
+  if (/(^|\.)google\./.test(h)) return 'Google';
+  if (/bing\.com$/.test(h)) return 'Bing';
+  if (/duckduckgo/.test(h)) return 'DuckDuckGo';
+  if (/instagram\.com$/.test(h)) return 'Instagram';
+  if (/tiktok\.com$/.test(h)) return 'TikTok';
+  if (/facebook\.com$|fb\.me$/.test(h)) return 'Facebook';
+  if (/^t\.co$|twitter\.com$|x\.com$/.test(h)) return 'X';
+  if (/whatsapp/.test(h)) return 'WhatsApp';
+  if (/chatgpt\.com$|openai\.com$/.test(h)) return 'ChatGPT';
+  if (/perplexity/.test(h)) return 'Perplexity';
+  return h.slice(0, 60);
+}
+
+function debeContar(req: Request, res: Response): boolean {
+  if (req.method !== 'GET' || res.status !== 200) return false;
+  if (!(res.headers.get('content-type') || '').includes('text/html')) return false;
+  if (req.headers.get('sec-purpose') || req.headers.get('purpose')) return false; // precargas
+  if (leerCookie(req, 'mg_nc') === '1') return false; // la dueña pidió no contarse
+  return !BOT.test(req.headers.get('user-agent') || '');
+}
+
+async function contar(req: Request, env: Env, url: URL) {
+  try {
+    await tablas(env.DB);
+    const dia = diaMadrid();
+    let ruta = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/+$/, '$1').slice(0, 150);
+    if (ruta.startsWith('/app')) ruta = '/app';
+    const ua = req.headers.get('user-agent') || '';
+    const disp = /Mobi|Android|iPhone|iPad/i.test(ua) ? 'móvil' : 'ordenador';
+    const pais = String((req as unknown as { cf?: { country?: string } }).cf?.country || '??');
+    const ip = req.headers.get('cf-connecting-ip') || '';
+    const h = (await huella(`${dia}|${ip}|${ua}`)).slice(0, 22);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO visitas (dia, ruta, origen, pais, disp, n) VALUES (?, ?, ?, ?, ?, 1)
+        ON CONFLICT (dia, ruta, origen, pais, disp) DO UPDATE SET n = n + 1`).bind(dia, ruta, origenDe(req, url), pais, disp),
+      env.DB.prepare('INSERT OR IGNORE INTO visitantes (dia, h) VALUES (?, ?)').bind(dia, h),
+    ]);
+    if (Math.random() < 0.01) {
+      const limite = diaMadrid(Date.now() - 400 * 864e5);
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM visitantes WHERE dia < ?').bind(limite),
+        env.DB.prepare('DELETE FROM visitas WHERE dia < ?').bind(limite),
+      ]);
+    }
+  } catch (e) {
+    console.error('contador', e);
+  }
+}
+
+async function estadisticas(env: Env, dias: number) {
+  const desde = diaMadrid(Date.now() - (dias - 1) * 864e5);
+  const q = (sql: string) => env.DB.prepare(sql).bind(desde).all();
+  const [porDia, unicos, rutas, origenes, paises, disps] = await Promise.all([
+    q('SELECT dia, SUM(n) vistas FROM visitas WHERE dia >= ? GROUP BY dia ORDER BY dia'),
+    q('SELECT dia, COUNT(*) personas FROM visitantes WHERE dia >= ? GROUP BY dia ORDER BY dia'),
+    q('SELECT ruta, SUM(n) vistas FROM visitas WHERE dia >= ? GROUP BY ruta ORDER BY vistas DESC LIMIT 30'),
+    q("SELECT origen, SUM(n) vistas FROM visitas WHERE dia >= ? AND origen <> 'interno' GROUP BY origen ORDER BY vistas DESC LIMIT 15"),
+    q('SELECT pais, SUM(n) vistas FROM visitas WHERE dia >= ? GROUP BY pais ORDER BY vistas DESC LIMIT 15'),
+    q('SELECT disp, SUM(n) vistas FROM visitas WHERE dia >= ? GROUP BY disp ORDER BY vistas DESC'),
+  ]);
+  return { desde, dias, porDia: porDia.results, unicos: unicos.results, rutas: rutas.results, origenes: origenes.results, paises: paises.results, disps: disps.results };
+}
+
 // ---------- rutas ----------
 async function api(req: Request, env: Env, url: URL): Promise<Response> {
   const ruta = url.pathname.replace(/\/+$/, '');
@@ -215,6 +298,20 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   // --- código de barras → ingredientes (Open Beauty Facts, con caché) ---
   const mc = ruta.match(/^\/api\/codigo\/(\d{8,14})$/);
   if (mc && metodo === 'GET') return buscarCodigo(env, mc[1]);
+
+  // --- panel de visitas (solo quien esté en PANEL_EMAILS) ---
+  if (ruta === '/api/estadisticas' && metodo === 'GET') {
+    const u = await usuarioDeSesion(req, env);
+    if (!u) return error('sin-sesion', 401);
+    const permitidos = (env.PANEL_EMAILS || '').toLowerCase().split(',').map((e) => e.trim()).filter(Boolean);
+    if (!permitidos.includes(u.email.toLowerCase())) return error('sin-permiso', 403);
+    const dias = Math.min(400, Math.max(1, Number(url.searchParams.get('dias')) || 30));
+    return json(await estadisticas(env, dias));
+  }
+  if (ruta === '/api/no-contar' && metodo === 'POST') {
+    const si = url.searchParams.get('si') !== '0';
+    return json({ ok: true, noContar: si }, 200, { 'set-cookie': cookie('mg_nc', si ? '1' : '0', si ? 400 * 86400 : 0) });
+  }
 
   // --- ¿quién soy y qué tengo guardado? ---
   if (ruta === '/api/me' && metodo === 'GET') {
@@ -385,7 +482,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
     // Una sola versión de la web para Google: www → sin www
     if (url.hostname === 'www.mirandaglow.com') {
@@ -400,6 +497,8 @@ export default {
         return error('servidor', 500);
       }
     }
-    return env.ASSETS.fetch(req);
+    const res = await env.ASSETS.fetch(req);
+    if (debeContar(req, res)) ctx.waitUntil(contar(req, env, url));
+    return res;
   },
 } satisfies ExportedHandler<Env>;
